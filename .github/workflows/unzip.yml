@@ -1,0 +1,46 @@
+
+name: Unzip Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Unzip
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Extract Updated Project
+        run: |
+          ZIP_FILE="StudyGPTAI-updated-source.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ZIP file not found: $ZIP_FILE"
+            exit 1
+          fi
+
+          unzip -o "$ZIP_FILE" -d .
+          rm "$ZIP_FILE"
+
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "Update StudyGPT AI project"
+          git push
